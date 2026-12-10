@@ -18,7 +18,7 @@ HTTP 先 `POST /session` 取得短期令牌，然后将 JSON 发送给 `POST /co
 
 ## 业务操作
 
-- 三角色均可用 `node-record`、`branch-nodes`、`visible-widths`、`node-cadence`、`display-sizes`、`label-record`、`aisle-labels`、`exact-aisle`、`title-prefix`、`fragment-record`、`label-phrases`、`term-collisions`、`approved-ranking`、`branch-keywords`、`shadow-record`、`probe-history`、`extra-misses`、`multilingual-shadow`、`release-record`、`release-history`、`term-versions`、`terminal-search`。
+- 三角色均可用 `node-record`、`branch-nodes`、`visible-widths`、`node-cadence`、`display-sizes`、`label-record`、`aisle-labels`、`exact-aisle`、`title-prefix`、`fragment-record`、`label-phrases`、`term-collisions`、`approved-ranking`、`branch-keywords`、`shadow-record`、`probe-history`、`extra-misses`、`multilingual-shadow`、`release-record`、`release-history`、`term-versions`、`terminal-search`、`ticket-record`。
 - 操作员和管理员可用 `branch-sizes`、`heartbeat-node`、`install-label`、`operator-folio`、`labels-removed`、`layout-gaps`、`record-fragment`、`pending-terms`、`bounded-terms`、`shadow-search`、`false-first`、`top-expected`、`live-shadow-gate`、`installed-branch-terms`、`current-panel-publishers`。
 - 管理员专用 `claim-node`、`suspended-nodes`、`suspend-node`、`archive-label`、`approve-term`、`retire-term`、`outdated-run`、`publish-term`、`node-rollback-alerts`。
 

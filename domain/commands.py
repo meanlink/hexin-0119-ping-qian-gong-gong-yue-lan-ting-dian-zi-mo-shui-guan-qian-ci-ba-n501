@@ -48,10 +48,13 @@ OPERATIONS = {
     'installed-branch-terms': (release.installed_branch_terms, ('operator', 'admin')),
     'current-panel-publishers': (release.current_panel_publishers, ('operator', 'admin')),
     'terminal-search': (release.terminal_search, ('viewer', 'operator', 'admin')),
+    'ticket-record': (release.ticket_record, ('viewer', 'operator', 'admin')),
 }
 
 # Business decisions must be recomputed against current revisions and controls.
-NO_REPLAY = frozenset(OPERATIONS)
+# terminal-search is excluded: an issued ticket number must survive a retried
+# request whose reply was lost instead of issuing a duplicate number.
+NO_REPLAY = frozenset(OPERATIONS) - {'terminal-search'}
 
 
 def worker_once(conn):

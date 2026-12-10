@@ -1,6 +1,29 @@
 """候选检索词。"""
 from domain.inputs import fail, integer, one, rows, text
 
+# 话筒最多把一句（1–5 词）整句连录四遍，即 20 个词位。
+MAX_REPEATS = 4
+
+
+def normalize_utterance(term):
+    """Collapse a whole phrase captured one to four times in a row.
+
+    ``"map room map room"`` becomes ``"map room"`` so a repeated recording
+    scores exactly like saying the phrase once. Five or more repetitions, or
+    any non-periodic input, are returned unchanged (only folded/cased).
+    """
+    lexemes = term.casefold().split()
+    width = len(lexemes)
+    for span in range(1, width + 1):
+        repeats, remainder = divmod(width, span)
+        if remainder or not 1 <= repeats <= MAX_REPEATS:
+            continue
+        phrase = lexemes[:span]
+        if all(lexemes[start:start + span] == phrase
+               for start in range(0, width, span)):
+            return " ".join(phrase)
+    return " ".join(lexemes)
+
 
 def record_fragment(conn, body, role):
     fragment = text(body, 'fragment')
@@ -193,8 +216,17 @@ def retire_term(conn, body, role):
 
 
 def rank(conn,node,term,language):
-    lexemes=term.casefold().split()
-    matches=rows(conn,"SELECT f.*,l.title,l.version AS label_version FROM fragments f JOIN labels l USING(label) WHERE f.language=? AND l.node=? AND f.state='approved' AND l.state='readable' ORDER BY f.fragment",(language,node))
+    lexemes=normalize_utterance(term).split()
+    # Only fetch terms sharing at least one word with the utterance: the full
+    # approved vocabulary (256 terms) never has to fit in temporary memory.
+    overlaps=" OR ".join("lower(f.term) LIKE ? ESCAPE '\\'" for _ in lexemes)
+    like_params=[]
+    for word in lexemes:
+        escaped=word.replace("\\","\\\\").replace("%","\\%").replace("_","\\_")
+        like_params.append("%"+escaped+"%")
+    matches=rows(conn,f"""SELECT f.*,l.title,l.version AS label_version FROM fragments f JOIN labels l USING(label)
+        WHERE f.language=? AND l.node=? AND f.state='approved' AND l.state='readable'
+        AND ({overlaps}) ORDER BY f.fragment""",(language,node,*like_params))
     scored=[]
     for item in matches:
         words=item['term'].casefold().split()

@@ -44,5 +44,9 @@ def one(conn, query, params, message="Business record unavailable"):
     return row
 
 
+def one_or_none(conn, query, params=()):
+    return conn.execute(query, params).fetchone()
+
+
 def rows(conn, query, params=()):
     return [dict(row) for row in conn.execute(query, params)]

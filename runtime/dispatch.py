@@ -48,7 +48,10 @@ def invoke(command, body, role, path=None, request_key=None):
                 if old["request_digest"] != checksum:
                     raise BusinessError("Idempotency key was used with a different body")
                 return json.loads(old["result"])
-        outcome = json.loads(canonical(handler(conn, body, role)))
+        outcome = json.loads(canonical(
+            handler(conn, body, role, request_key)
+            if command == "terminal-search" else handler(conn, body, role)
+        ))
         conn.execute("INSERT INTO service_events(operation,role) VALUES(?,?)", (command, role))
         if request_key:
             conn.execute(

@@ -27,10 +27,10 @@ class ServiceTests(ScenarioCase):
                     self.assertEqual(recorded[label][key], value)
 
     def test_day_commands_revalidate_state(self):
-        for label, command, role, body, status, values in load()["scenario"]:
+        for index, (label, command, role, body, status, values) in enumerate(load()["scenario"]):
             with self.subTest(label=label):
                 if status == 200:
-                    response = self.call(command, body, role, key="shift")
+                    response = self.call(command, body, role, key=f"shift-{index}")
                     for field, value in values.items():
                         self.assertEqual(response[field], value)
                 else:

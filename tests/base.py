@@ -18,9 +18,9 @@ class ScenarioCase(TestCase):
     def call(self, command, body=None, role="operator", key=None):
         return invoke(command, body or {}, role, self.db, key)
 
-    def rejected(self, status, command, body, role="operator", code=None):
+    def rejected(self, status, command, body, role="operator", code=None, key=None):
         with self.assertRaises(BusinessError) as response:
-            self.call(command, body, role)
+            self.call(command, body, role, key=key)
         self.assertEqual(response.exception.status, status)
         if code is not None:
             self.assertEqual(response.exception.code, code)
